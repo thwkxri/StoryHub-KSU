@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StoryHub - Платформа для историй</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #6C63FF;
+            --primary-dark: #554fd8;
+            --secondary: #FF6584;
+            --dark: #2D3748;
+            --light: #F7FAFC;
+            --gray: #A0AEC0;
+            --success: #48BB78;
+            --danger: #E53E3E;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            --radius: 12px;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            line-height: 1.5;
+            min-height: 100vh;
+            padding: 15px;
+            transition: background 0.3s ease;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            height: 95vh;
+            max-height: 800px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            .container {
+                height: auto;
+                min-height: 95vh;
+                max-height: none;
+            }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+
+        header h1 {
+            color: var(--primary);
+            margin-bottom: 5px;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        header p {
+            color: var(--dark);
+            font-size: 0.9rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--gray);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--light);
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 20px;
+            flex: 1;
+            min-height: 0;
+            height: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                gap: 15px;
+                min-height: auto;
+                height: auto;
+            }
+        }
+
+        .story-form-container {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            max-height: 100%;
+            overflow: hidden;
+        }
+
+        @media (max-width: 768px) {
+            .story-form-container {
+                padding: 15px;
+                height: auto;
+                max-height: none;
+            }
+        }
+
+        .story-form-container h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .form-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .form-fields {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .form-fields::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .form-fields::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        form input, form textarea, form select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        form input:focus, form textarea:focus, form select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        form textarea {
+            height: 100px;
+            resize: vertical;
+            min-height: 80px;
+            max-height: 120px;
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-top: 3px;
+        }
+
+        .submit-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            margin-top: 15px;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .stories-container {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            height: 100%;
+            max-height: 100%;
+            overflow: hidden;
+        }
+
+        .stories-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 20px 15px 20px;
+            background: white;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 768px) {
+            .stories-header {
+                padding: 15px;
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+
+        .stories-header h2 {
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.3rem;
+        }
+
+        .stories-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .stories-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+
+        .stories-count {
+            background: var(--primary);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .filter-select {
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid #E2E8F0;
+            font-size: 0.8rem;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .stories-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 20px 20px 20px;
+            min-height: 0;
+        }
+
+        @media (max-width: 768px) {
+            .stories-content {
+                padding: 0 15px 15px 15px;
+            }
+        }
+
+        .stories-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding-top: 10px;
+        }
+
+        .story-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 768px) {
+            .story-card {
+                padding: 12px;
+            }
+        }
+
+        .story-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .story-title {
+            color: var(--dark);
+            margin-bottom: 3px;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .story-meta {
+            color: var(--gray);
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .story-author {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .story-category {
+            background: rgba(108, 99, 255, 0.1);
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .story-content {
+            line-height: 1.5;
+            color: var(--dark);
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            max-height: 80px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .story-content.expanded {
+            max-height: none;
+        }
+
+        .read-more {
+            color: var(--primary);
+            background: none;
+            border: none;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        .story-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #EDF2F7;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .like-btn {
+            color: var(--gray);
+        }
+
+        .like-btn.active {
+            color: var(--secondary);
+        }
+
+        .delete-btn {
+            color: var(--gray);
+        }
+
+        .delete-btn:hover {
+            color: var(--danger);
+        }
+
+        .no-stories {
+            text-align: center;
+            padding: 40px 15px;
+            color: var(--gray);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .no-stories i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+            opacity: 0.5;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            background: var(--success);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        /* Стили для скроллбара */
+        .stories-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .stories-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .stories-content::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        .stories-content::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Темная тема */
+        body.dark-theme {
+            background: linear-gradient(135deg, #2D3748 0%, #1A202C 100%);
+            color: #E2E8F0;
+        }
+
+        body.dark-theme header,
+        body.dark-theme .story-form-container,
+        body.dark-theme .stories-container,
+        body.dark-theme .story-card {
+            background: #2D3748;
+            color: #E2E8F0;
+        }
+
+        body.dark-theme header h1,
+        body.dark-theme .story-form-container h2,
+        body.dark-theme .stories-header h2 {
+            color: #A0AEC0;
+        }
+
+        body.dark-theme header p {
+            color: #E2E8F0;
+        }
+
+        body.dark-theme .form-group label {
+            color: #E2E8F0;
+        }
+
+        body.dark-theme form input,
+        body.dark-theme form textarea,
+        body.dark-theme form select {
+            background: #4A5568;
+            border-color: #718096;
+            color: #E2E8F0;
+        }
+
+        body.dark-theme form input:focus,
+        body.dark-theme form textarea:focus,
+        body.dark-theme form select:focus {
+            border-color: var(--primary);
+        }
+
+        body.dark-theme .stories-header {
+            background: #2D3748;
+        }
+
+        body.dark-theme .filter-select {
+            background: #4A5568;
+            border-color: #718096;
+            color: #E2E8F0;
+        }
+
+        body.dark-theme .story-title {
+            color: #E2E8F0;
+        }
+
+        body.dark-theme .story-content {
+            color: #E2E8F0;
+        }
+
+        body.dark-theme .story-meta {
+            color: #A0AEC0;
+        }
+
+        body.dark-theme .story-actions {
+            border-top-color: #4A5568;
+        }
+
+        body.dark-theme .theme-toggle {
+            color: #A0AEC0;
+            background: #4A5568;
+        }
+
+        body.dark-theme .theme-toggle:hover {
+            background: #718096;
+        }
+
+        body.dark-theme .no-stories {
+            color: #A0AEC0;
+        }
+
+        body.dark-theme .stories-content::-webkit-scrollbar-track {
+            background: #4A5568;
+        }
+
+        body.dark-theme .stories-content::-webkit-scrollbar-thumb {
+            background: var(--primary-dark);
+        }
+
+        body.dark-theme .form-fields::-webkit-scrollbar-thumb {
+            background: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-book-open"></i>
+            </div>
+            <h1>StoryHub</h1>
+            <p>Платформа для публикации и чтения коротких историй</p>
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </header>
+        
+        <div class="app-container">
+            <div class="story-form-container">
+                <h2><i class="fas fa-pen-alt"></i> Новая история</h2>
+                <div class="form-content">
+                    <div class="form-fields">
+                        <form id="storyForm">
+                            <div class="form-group">
+                                <label for="authorName"><i class="fas fa-user"></i> Ваше имя</label>
+                                <input type="text" id="authorName" placeholder="Как к вам обращаться?" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="storyTitle"><i class="fas fa-heading"></i> Заголовок</label>
+                                <input type="text" id="storyTitle" placeholder="Короткий заголовок" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="storyCategory"><i class="fas fa-tag"></i> Категория</label>
+                                <select id="storyCategory" required>
+                                    <option value="">Выберите категорию</option>
+                                    <option value="Личная история">Личная история</option>
+                                    <option value="Фантастика">Фантастика</option>
+                                    <option value="Юмор">Юмор</option>
+                                    <option value="Приключения">Приключения</option>
+                                    <option value="Драма">Драма</option>
+                                    <option value="Другое">Другое</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="storyText"><i class="fas fa-align-left"></i> Ваша история</label>
+                                <textarea id="storyText" placeholder="Расскажите свою историю (максимум 500 символов)..." required maxlength="500"></textarea>
+                                <div class="char-count"><span id="charCount">0</span> / 500 символов</div>
+                            </div>
+                        </form>
+                    </div>
+                    <button type="submit" class="submit-btn" form="storyForm">
+                        <i class="fas fa-paper-plane"></i> Опубликовать
+                    </button>
+                </div>
+            </div>
+            
+            <div class="stories-container">
+                <div class="stories-header">
+                    <h2><i class="fas fa-history"></i> Истории</h2>
+                    <div class="stories-controls">
+                        <select class="filter-select" id="categoryFilter">
+                            <option value="all">Все категории</option>
+                            <option value="Личная история">Личная история</option>
+                            <option value="Фантастика">Фантастика</option>
+                            <option value="Юмор">Юмор</option>
+                            <option value="Приключения">Приключения</option>
+                            <option value="Драма">Драма</option>
+                            <option value="Другое">Другое</option>
+                        </select>
+                        <div class="stories-count" id="storiesCount">0</div>
+                    </div>
+                </div>
+                
+                <div class="stories-content">
+                    <div class="stories-list" id="storiesList">
+                        <!-- Истории будут добавляться сюда -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">История опубликована!</span>
+    </div>
+    
+    <script>
+        // Простая система хранения историй
+        class StoryManager {
+            constructor() {
+                this.stories = this.loadStories();
+                this.currentDeviceId = this.getDeviceId();
+            }
+
+            // Получить ID устройства
+            getDeviceId() {
+                let deviceId = localStorage.getItem('deviceId');
+                if (!deviceId) {
+                    deviceId = 'device_' + Date.now();
+                    localStorage.setItem('deviceId', deviceId);
+                }
+                return deviceId;
+            }
+
+            // Загрузить истории из localStorage
+            loadStories() {
+                const stories = localStorage.getItem('stories');
+                return stories ? JSON.parse(stories) : [];
+            }
+
+            // Сохранить истории в localStorage
+            saveStories() {
+                localStorage.setItem('stories', JSON.stringify(this.stories));
+            }
+
+            // Добавить новую историю
+            addStory(author, title, category, content) {
+                const story = {
+                    id: Date.now(),
+                    author: author,
+                    title: title,
+                    category: category,
+                    content: content,
+                    date: new Date().toISOString(),
+                    likes: 0,
+                    likedBy: [],
+                    deviceId: this.currentDeviceId,
+                    expanded: false
+                };
+
+                this.stories.unshift(story);
+                this.saveStories();
+                return story;
+            }
+
+            // Удалить историю
+            deleteStory(id) {
+                this.stories = this.stories.filter(story => story.id !== id);
+                this.saveStories();
+            }
+
+            // Поставить/убрать лайк
+            toggleLike(storyId) {
+                const story = this.stories.find(s => s.id === storyId);
+                if (!story) return;
+
+                const deviceIndex = story.likedBy.indexOf(this.currentDeviceId);
+                
+                if (deviceIndex > -1) {
+                    story.likedBy.splice(deviceIndex, 1);
+                    story.likes = Math.max(0, story.likes - 1);
+                } else {
+                    story.likedBy.push(this.currentDeviceId);
+                    story.likes = (story.likes || 0) + 1;
+                }
+
+                this.saveStories();
+                return story;
+            }
+
+            // Развернуть/свернуть текст
+            toggleExpand(storyId) {
+                const story = this.stories.find(s => s.id === storyId);
+                if (story) {
+                    story.expanded = !story.expanded;
+                    this.saveStories();
+                }
+            }
+
+            // Получить отфильтрованные истории
+            getFilteredStories(category = 'all') {
+                if (category === 'all') {
+                    return [...this.stories];
+                }
+                return this.stories.filter(story => story.category === category);
+            }
+
+            // Проверить, лайкнул ли текущий пользователь историю
+            isLikedByCurrentUser(story) {
+                return story.likedBy.includes(this.currentDeviceId);
+            }
+        }
+
+        // Инициализация приложения
+        const storyManager = new StoryManager();
+        const storyForm = document.getElementById('storyForm');
+        const storiesList = document.getElementById('storiesList');
+        const storiesCount = document.getElementById('storiesCount');
+        const charCount = document.getElementById('charCount');
+        const storyText = document.getElementById('storyText');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const themeToggle = document.getElementById('themeToggle');
+        const categoryFilter = document.getElementById('categoryFilter');
+
+        // Загрузка приложения
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStories();
+            updateCharCount();
+            loadThemePreference();
+            
+            categoryFilter.addEventListener('change', () => {
+                loadStories();
+            });
+        });
+
+        // Обработчик формы
+        storyForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const authorName = document.getElementById('authorName').value;
+            const storyTitle = document.getElementById('storyTitle').value;
+            const storyCategory = document.getElementById('storyCategory').value;
+            const storyText = document.getElementById('storyText').value;
+
+            if (!storyCategory) {
+                showToast('Выберите категорию!', true);
+                return;
+            }
+
+            if (storyText.length > 500) {
+                showToast('Текст истории не должен превышать 500 символов!', true);
+                return;
+            }
+
+            storyManager.addStory(authorName, storyTitle, storyCategory, storyText);
+            showToast('История опубликована!');
+            storyForm.reset();
+            updateCharCount();
+            loadStories();
+        });
+
+        // Счетчик символов
+        storyText.addEventListener('input', updateCharCount);
+        
+        function updateCharCount() {
+            const count = storyText.value.length;
+            charCount.textContent = count;
+        }
+
+        // Показать уведомление
+        function showToast(message, isError = false) {
+            toastMessage.textContent = message;
+            toast.style.background = isError ? 'var(--danger)' : 'var(--success)';
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Загрузить и отобразить истории
+        function loadStories() {
+            const selectedCategory = categoryFilter.value;
+            const stories = storyManager.getFilteredStories(selectedCategory);
+            
+            storiesCount.textContent = stories.length;
+
+            if (stories.length === 0) {
+                storiesList.innerHTML = `
+                    <div class="no-stories">
+                        <i class="fas fa-book-open"></i>
+                        <h3>Пока нет историй</h3>
+                        <p>${selectedCategory !== 'all' ? `В категории "${selectedCategory}" пока нет историй` : 'Будьте первым!'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            storiesList.innerHTML = stories.map(story => `
+                <div class="story-card">
+                    <div class="story-header">
+                        <div>
+                            <h3 class="story-title">${escapeHtml(story.title)}</h3>
+                            <div class="story-meta">
+                                <span class="story-author">
+                                    <i class="fas fa-user"></i> ${escapeHtml(story.author)}
+                                </span>
+                                <span class="story-category">${escapeHtml(story.category)}</span>
+                                <span><i class="far fa-clock"></i> ${formatDate(story.date)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="story-content ${story.expanded ? 'expanded' : ''}">
+                        ${escapeHtml(story.content)}
+                    </div>
+                    ${story.content.length > 150 ? `
+                        <button class="read-more" onclick="toggleExpand(${story.id})">
+                            ${story.expanded ? 'Свернуть' : 'Читать далее'}
+                        </button>
+                    ` : ''}
+                    <div class="story-actions">
+                        <button class="action-btn like-btn ${storyManager.isLikedByCurrentUser(story) ? 'active' : ''}" 
+                                onclick="toggleLike(${story.id})">
+                            <i class="fas fa-heart"></i> 
+                            <span>${story.likes || 0}</span>
+                        </button>
+                        ${story.deviceId === storyManager.currentDeviceId ? `
+                            <button class="action-btn delete-btn" onclick="deleteStory(${story.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Функции для обработки действий
+        function toggleLike(storyId) {
+            const story = storyManager.toggleLike(storyId);
+            if (story) {
+                loadStories();
+            }
+        }
+
+        function deleteStory(storyId) {
+            if (confirm('Удалить эту историю?')) {
+                storyManager.deleteStory(storyId);
+                loadStories();
+                showToast('История удалена');
+            }
+        }
+
+        function toggleExpand(storyId) {
+            storyManager.toggleExpand(storyId);
+            loadStories();
+        }
+
+        // Вспомогательные функции
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            
+            if (diffMins < 1) return 'только что';
+            if (diffMins < 60) return `${diffMins} мин назад`;
+            if (diffHours < 24) return `${diffHours} ч назад`;
+            
+            return date.toLocaleDateString('ru-RU');
+        }
+
+        // Переключение темы
+        function loadThemePreference() {
+            const isDark = localStorage.getItem('darkTheme') === 'true';
+            if (isDark) {
+                document.body.classList.add('dark-theme');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.body.classList.toggle('dark-theme');
+            themeToggle.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+            localStorage.setItem('darkTheme', isDark);
+        });
+    </script>
+</body>
+</html>
